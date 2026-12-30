@@ -22,7 +22,8 @@ export class Career {
   spend(v, text) { if (v > this.money) throw new Error('Dinheiro insuficiente: faltam ' + money(v - this.money)); this.pay(-v, text); }
   addTruck(id, color) { const s = spec(id); if (!s) throw new Error('Caminhão não encontrado'); this.spend(s.price, 'Compra: ' + s.name); const t = { uid: uid(), id, color: color || s.colors[0], damage: s.used ? .12 : 0, fuel: s.tank * .8, km: s.used ? 180000 + (Math.random() * 6e5 | 0) : 0, up: [], plate: plate() }; this.trucks.push(t); this.active = t.uid; this.jobCache = null; return t; }
   sellPrice(t) { return Math.round(spec(t.id).price * (.72 - t.damage * .35)); }
-  repairCost(t) { return Math.round(Math.max(0, t.damage) * spec(t.id).price * .11 + (t.damage > .005 ? 150 : 0)); }
+  repairCost(t) { const worn = (t.hp?.t || []).filter(x => x.f || x.w > .5).length; return Math.round(Math.max(0, t.damage) * spec(t.id).price * .11 + (t.damage > .005 ? 150 : 0) + worn * (spec(t.id).used ? 780 : 1450)); }
+  fix(t) { t.damage = 0; if (t.hp) { for (const k in t.hp.p) t.hp.p[k] = 0; for (const x of t.hp.t) if (x.f || x.w > .5) { x.f = 0; x.w = 0; } t.hp.spare = Math.max(1, t.hp.spare); t.hp.stalled = false; } }
   upCost(t, u) { return Math.round(Math.max(u.min, spec(t.id).price * u.f) / 100) * 100; }
   jobs(net) {
     const key = this.city + '|' + this.day + '|' + this.done + '|' + Math.floor(this.hour / 6); if (this.jobCache?.key === key) return this.#check(this.jobCache.list);

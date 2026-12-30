@@ -37,6 +37,7 @@ export class Network {
     h += n * 26 + m * 16 + f * 3.5;
     const am = smooth(.45, .95, andes) * smooth(2600, 1200, Math.abs(x - project(0, -69.9).x));
     if (am > 0) h += am * (150 + 190 * (1 - Math.abs(noise(x / 700, z / 700))) * (1 - Math.abs(m)) + f * 14);
+    if (h < 6) h = 2.5 + 3.5 / (1 + (6 - h) * .25); // sem buraco abaixo do nível do mar no interior
     const k = this.coast(x, z); if (k < 700) h = lerp(k < 0 ? -9 : 2.5, Math.max(h, 3), smooth(-60, 700, k));
     return h;
   }
@@ -119,7 +120,7 @@ export class Network {
   // semáforos nos cruzamentos perimetral x rodovia: 'g' | 'y' | 'r'
   signal(axis, t) { const p = ((axis === 'ring' ? t + 16 : t) % 32); return p < 13 ? 'g' : p < 16 ? 'y' : 'r'; }
   // vaga de carregamento/entrega no pátio: 4 docas. frente do caminhão aponta para a rua
-  dock(pad, i = 0) { const u = -27 + (i % 4) * 18, v = 6, nx = -pad.tz, nz = pad.tx; const s = pad.side; return { x: pad.x + pad.tx * u + nx * v * s, z: pad.z + pad.tz * u + nz * v * s, y: pad.y, heading: Math.atan2(nx * -s, nz * -s) }; }
+  dock(pad, i = 0) { const u = -27 + (i % 4) * 18, v = 6, nx = -pad.tz, nz = pad.tx; const s = pad.side; return { x: pad.x + pad.tx * u + nx * v * s, z: pad.z + pad.tz * u + nz * v * s, y: pad.y, heading: Math.atan2(nz * -s, nx * -s) }; }
   // Dijkstra entre cidades -> {legs:[{e,dir}], dist}
   route(from, to) { const D = { [from]: 0 }, prev = {}, Q = new Set(this.cities.map(c => c.id)); while (Q.size) { let u, m = 1e18; for (const q of Q) if ((D[q] ?? 1e18) < m) { m = D[q]; u = q; } if (!u || u === to) break; Q.delete(u); for (const r of this.city[u].radials) { const v = r.end ? r.e.a : r.e.b, d = m + r.e.len; if (d < (D[v] ?? 1e18)) { D[v] = d; prev[v] = { u, e: r.e, dir: r.end ? -1 : 1 }; } } } const legs = []; let c = to; while (c !== from && prev[c]) { legs.unshift({ e: prev[c].e, dir: prev[c].dir }); c = prev[c].u; } return { legs, dist: D[to] ?? 0 }; }
   // 1 m de jogo = KM metros "de verdade" no odômetro/frete
