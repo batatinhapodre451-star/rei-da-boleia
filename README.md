@@ -7,7 +7,11 @@ Simulador de caminhão em 3D que roda no navegador, ambientado no Brasil, na Arg
 - 12 caminhões, 7 tipos de carreta, física de conjunto articulado
 - Dia e noite, nove climas, som e rádio sintetizados
 - Panes, pneu furado, guincho, socorro mecânico e oficina
+- Cansaço, habilidades, funcionários, garagens, conquistas e radares
+- Seis câmeras (tecla C ou 1 a 6), modo foto (O), mapa grande (M) e todos os comandos no F1
 - Multiplayer e empresa em sociedade
+
+O que já entrou e o que vem depois está em `MELHORIAS.md`.
 
 ## Rodar no computador
 
@@ -23,6 +27,7 @@ Abra http://localhost:8080. Rodando assim, a carreira fica salva no navegador e 
 
     npm install
     node tools/test-state.js     # fretes e física
+    node tools/test-progress.js  # habilidades, funcionários e prazos
     node tools/test-route.js     # GPS
     node tools/trace.mjs         # dirige várias rotas sem gráfico
     node tools/play.mjs          # joga um frete inteiro (precisa do Playwright com Chromium)
