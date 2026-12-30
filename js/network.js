@@ -118,7 +118,7 @@ export class Network {
     }
   }
   // semáforos nos cruzamentos perimetral x rodovia: 'g' | 'y' | 'r'
-  signal(axis, t) { const p = ((axis === 'ring' ? t + 16 : t) % 32); return p < 13 ? 'g' : p < 16 ? 'y' : 'r'; }
+  signal(axis, t) { const p = ((axis === 'ring' ? t + 16 : t) % 32); return p < 11 ? 'g' : p < 13.5 ? 'y' : 'r'; /* 2,5 s de vermelho geral para o cruzamento esvaziar */ }
   // vaga de carregamento/entrega no pátio: 4 docas. frente do caminhão aponta para a rua
   dock(pad, i = 0) { const u = -27 + (i % 4) * 18, v = 6, nx = -pad.tz, nz = pad.tx; const s = pad.side; return { x: pad.x + pad.tx * u + nx * v * s, z: pad.z + pad.tz * u + nz * v * s, y: pad.y, heading: Math.atan2(nz * -s, nx * -s) }; }
   // Dijkstra entre cidades -> {legs:[{e,dir}], dist}
