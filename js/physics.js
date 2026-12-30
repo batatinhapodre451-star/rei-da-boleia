@@ -17,6 +17,13 @@ export class Rig {
   get hitchPos() { return { x: this.x + Math.cos(this.h) * this.hitch, z: this.z + Math.sin(this.h) * this.hitch }; }
   tq(rpm) { const r = clamp(rpm, 500, 2400), w = r * Math.PI / 30, shape = r < 1000 ? .62 + .38 * (r - 500) / 500 : r < 1500 ? 1 : 1 - (r - 1500) / 900 * .55; return Math.min(this.torque * shape, this.hp * 745 / w) * this.powK; }
   shift(d) { if (this.shiftT > 0) return false; const g = clamp(this.gear + d, -1, this.spec.gears); if (g === this.gear || (g < 0 && this.v > 1) || (g > 0 && this.v < -1)) return false; this.gear = g; this.shiftT = this.auto ? .38 : .28; return true; }
+  // câmbio automático: só troca se a próxima marcha tiver giro e força para segurar o peso e a subida
+  #autoShift(wr) {
+    const g = this.gear, n = this.spec.gears, R = this.ratios, v = Math.abs(this.v), M = this.mass, rpm = i => v * R[i - 1] / this.R * 30 / Math.PI, force = i => rpm(i) > 2350 ? 0 : this.tq(Math.max(rpm(i), 950)) * R[i - 1] / this.R * .86;
+    const need = 3.6 * v * v + M * G * ((this.surf === 'terra' ? .045 : .0065 + Math.min(4, this.flat) * .012) + Math.sin(this.pitch) * .75), up = 1350 + this.demand * 600, calm = this.sinceShift > 1.1;
+    if (g < n && wr > up && this.sinceShift > .5 && (this.lastDir > 0 || this.sinceShift > 2.5)) { const lost = Math.max(0, need / M) * .4, after = rpm(g + 1) * Math.max(.3, 1 - lost / Math.max(v, .5)); if (after > 760 && force(g + 1) > need * 1.15 && (this.thr > .3 || wr > 2250 || this.demand < .35 || need < 0)) { if (this.shift(1)) { this.lastDir = 1; this.sinceShift = 0; } return; } }
+    if (g > 1) { const step = R[g - 2] / R[g - 1], floor = Math.min(980, up / step * .8), weak = this.thr > .6 && force(g) < need * .97 && rpm(g - 1) < 2050 && calm; if ((wr < floor && (calm || wr < 620 || this.lastDir < 0)) || weak) { if (this.shift(-1)) { this.lastDir = -1; this.sinceShift = 0; } } }
+  }
   // inp: {throttle, brake, steer -1..1, sens}
   update(dt, inp, grip, solids, hits) {
     grip *= this.gripK * (1 - Math.min(.35, this.flat * .09)); const v = this.v, av = Math.abs(v), kmh = av * 3.6;
@@ -34,24 +41,24 @@ export class Rig {
     let target = run ? Math.max(idle + this.thr * (ratio && wr > idle ? 0 : 650), wr) : 0; if (this.shiftT > 0) target = Math.max(idle, target * .8);
     this.rpm += (clamp(target, 0, 2500) - this.rpm) * Math.min(1, dt * 9);
     let F = 0; if (run && this.shiftT <= 0 && ratio) { if (wr < 2350) F = this.tq(Math.max(wr, 950)) * ratio / this.R * .86 * this.thr; if (!this.thr && wr > 700) F -= Math.sign(v) * this.torque * .09 * Math.abs(ratio) / this.R; if (this.retarder && av > 2) F -= Math.sign(v) * Math.min(this.retarder * .16 * this.torque * Math.abs(ratio) / this.R, this.mass * .45 * this.retarder); }
-    if (this.auto && run && this.gear > 0 && this.shiftT <= 0) { const up = 1350 + this.thr * 550; if (wr > up && this.gear < this.spec.gears) this.shift(1); else if (wr < 950 + this.thr * 200 && this.gear > 1) this.shift(-1); }
+    this.sinceShift = (this.sinceShift ?? 9) + dt; this.demand = Math.max(this.thr, (this.demand || 0) - dt * .12); if (this.auto && run && this.gear > 0 && this.shiftT <= 0) this.#autoShift(wr);
     const M = this.mass, drive = (this.spec.mass * .65 + (this.trailer ? this.cargoTon * 260 + 1500 : 0)) * G * .75 * grip * (this.surf === 'terra' ? .8 : 1); F = clamp(F, -drive, drive); this.slip = Math.abs(F) >= drive * .99;
     // resistências
     F -= 3.6 * v * av; const roll = M * G * (this.surf === 'terra' ? .045 : .0065 + Math.min(4, this.flat) * .012);
     F -= M * G * Math.sin(this.pitch) * .75;
-    let B = this.brk * M * 5.4 * Math.min(1, grip + .1) * this.brakeK * this.brkK * (.35 + .65 * Math.min(1, this.air * 1.6)) + (this.park ? M * 4 : 0) + roll;
+    let B = this.brk * M * 5.4 * Math.min(1, grip + .1) * this.brakeK * this.brkK * (.35 + .65 * Math.min(1, this.air * 1.6)) + (this.park ? M * 4 : 0) + roll + (this.auto && this.gear > 0 && !inp.throttle && v < .25 ? M * 3 : 0); // segura na subida
     this.air = clamp(this.air + dt * (run ? .035 : 0) - this.brk * dt * .02, .15, 1);
     let nv = v + F / M * dt; const db = B / M * dt; if (Math.abs(nv) <= db) nv = 0; else nv -= Math.sign(nv) * db; const top = this.spec.vmax / 3.6 * 1.05; if (nv > top && F > 0) nv = Math.max(v - dt, top); this.acc = (nv - v) / dt; this.v = nv; this.load = clamp(this.thr, 0, 1);
     // direção
-    const maxS = .62 / (1 + Math.pow(kmh / 42, 1.6)), ts = clamp(inp.steer + (av > 1 ? this.pull : 0), -1, 1) * maxS, rate = (.45 + inp.sens * .8) * (inp.steer ? 1 : 1.5) / (1 + kmh / 90); this.steer += clamp(ts - this.steer, -rate * dt, rate * dt);
+    const maxS = .62 / (1 + Math.pow(kmh / 42, 1.6)), safe = av > 3 ? Math.atan(3.3 * Math.min(1, grip) * this.L / (v * v)) : 9, ts = clamp(inp.steer + (av > 1 ? this.pull : 0), -1, 1) * Math.min(maxS, safe), rate = (.45 + inp.sens * .8) * (inp.steer ? 1 : 1.5) / (1 + kmh / 90); this.steer += clamp(ts - this.steer, -rate * dt, rate * dt);
     let w = this.v / this.L * Math.tan(this.steer); const lim = 5 * grip * (this.surf === 'terra' ? .65 : 1); if (Math.abs(w * this.v) > lim) w = Math.sign(w) * lim / Math.abs(this.v); this.lat = w * this.v;
     const px = this.x, pz = this.z;
     if (this.trailer) { const vx = Math.cos(this.h) * this.v - Math.sin(this.h) * this.hitch * w, vz = Math.sin(this.h) * this.v + Math.cos(this.h) * this.hitch * w; this.th += (-vx * Math.sin(this.th) + vz * Math.cos(this.th)) / this.trailer.axle * dt; }
     this.h += w * dt; this.x += Math.cos(this.h) * this.v * dt; this.z += Math.sin(this.h) * this.v * dt;
     if (this.trailer) { const a = wrap(this.h - this.th), mx = 1.35; if (Math.abs(a) > mx) { this.th = this.h - Math.sign(a) * mx; if (this.v < 0) { this.v *= .3; this.jack = true; } } else this.jack = false; }
     this.th = this.trailer ? this.th : this.h;
-    if (this.trailer && Math.abs(this.lat) > 3.6) this.cargoDamage = Math.min(1, this.cargoDamage + (Math.abs(this.lat) - 3.6) * dt * .02);
-    if (this.trailer && this.acc < -5) this.cargoDamage = Math.min(1, this.cargoDamage + dt * .004);
+    // curva só estraga a carga se for abuso: acima do limite por mais de 1 s (e o jogo avisa antes)
+    this.over = Math.abs(this.lat) > 3.7 ? (this.over || 0) + dt : Math.max(0, (this.over || 0) - dt * 2); if (this.trailer && this.over > 1) this.cargoDamage = Math.min(1, this.cargoDamage + (Math.abs(this.lat) - 3.7) * dt * .008);
     this.impact = 0; this.#collide(solids, hits);
     // altura e inclinação
     const c = Math.cos(this.h), s = Math.sin(this.h), g0 = this.net.ground(this.x, this.z), g1 = this.net.ground(this.x + c * this.L, this.z + s * this.L); this.surf = g0.surf; this.near = g0.n;
