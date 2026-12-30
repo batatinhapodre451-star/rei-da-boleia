@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Teste da interface</title><link rel="stylesheet" href="../css/ui.css">
+<style>body{margin:0;background:linear-gradient(#7fa9bf,#d8c79a 48%,#5d6b3c 49%,#3d4a2a);height:100vh}</style><div id="ui"></div>
+<script type="module">
+import {UI} from '../js/ui.js';import {Network} from '../js/network.js';import {TRUCKS,CARGO,TRAILERS} from '../js/data.js';
+const net=new Network(),S=id=>TRUCKS.find(t=>t.id===id),log=window.calls=[],w=ms=>new Promise(r=>setTimeout(r,ms));
+const career={name:'Tião',money:23480,xp:1240,level:3,xpNext:2000,rep:72,city:'sp',day:4,hour:14.5,company:{name:'Transportes Boa Vista',color:'#c9301f',hq:'sp',motto:'Chega inteiro e chega cedo',members:['Tião','Juca']},character:{name:'Tião',skin:2,hair:0,hairColor:0,beard:1,hat:1,shirt:1,pants:0,body:0},online:true};
+const trucks=[{uid:'a',spec:S('mb1113'),color:'#2f6fb3',damage:.27,fuel:.43,km:184220,active:true},{uid:'b',spec:S('cargo1722'),color:'#e9e9e6',damage:0,fuel:1,km:90210,active:false}];
+const dest=['santos','rio','bh','cwb','goiania','floripa','poa','cg','bsb','bue','ssa','stgo'];
+const jobs=CARGO.map((c,i)=>{const to=dest[i%12],km=Math.round(net.route('sp',to).dist*.06),ton=c.ton[1],value=c.value[1],ok=ton<=13&&value<=60000;return{id:'j'+i,cargo:{name:c.name},from:'sp',to,company:'Agro Cerrado',dest:'Distribuidora Aurora',ton,value,km,pay:km*6*c.rate+900,hours:km/55+2,trailer:{name:TRAILERS[c.trailer].name},ok,why:ok?'':value>60000?'Seguradora libera até R$ 60 mil neste caminhão':'Passa do peso: este caminhão leva 9 t',truckNeeded:ok?null:'scania113'}});
+const set={quality:'media',volMaster:.8,volMotor:.7,volMusica:.4,autoGear:true,traffic:.6,sens:.5,fov:70};
+const base={net,accountNote:'A conta fica guardada neste navegador.',inviteHelp:'Mande o link do jogo para o parceiro. Ele cria a conta dele, entra em Multiplayer e aparece aqui na sala.',
+ login:async(u,p)=>{await w(100);if(p==='0000')throw Error('PIN errado para esse usuário.')},register:async()=>w(100),
+ saves:()=>[{id:1,name:'Tião',company:'Transportes Boa Vista',truck:'mb1113',city:'sp',money:23480,level:3,online:true},{id:2,name:'Tião',company:'Expresso Ipê',truck:'xf530',city:'cwb',money:812000,level:14}],
+ room:()=>({state:'ok',me:'x',peers:[{id:'p',name:'Juca <b>x</b>',company:'Expresso Juca',truck:'cargo1722',city:'cwb'}]}),coopCompanies:async()=>[{id:'c',name:'Irmãos da Estrada',members:['Juca'],hq:'cwb'}],
+ career:()=>career,trucks:()=>trucks,jobs:()=>jobs,route:(a,b)=>net.route(a,b),repairCost:()=>1840,sellPrice:()=>31200,paintCost:1500,
+ upgrades:()=>[{id:1,name:'Pneus de chuva',desc:'Mais aderência no molhado',price:4800,owned:true},{id:2,name:'Tanque extra',desc:'Mais 150 litros de diesel',price:6200},{id:3,name:'Reforço de motor',desc:'Mais 12% de potência',price:28000}],
+ history:()=>[{day:4,text:'Frete de móveis até Santos',amount:3120},{day:4,text:'Pedágio SP-150 Anchieta',amount:-38},{day:3,text:'Diesel no Posto Três Marias',amount:-890},{day:2,text:'Multa por excesso de velocidade',amount:-195}],loan:()=>({debt:15000,limit:35000}),
+ settings:()=>set,controls:[['W / ↑','Acelerar'],['S / ↓','Frear e dar ré'],['A / D','Virar o volante'],['E','Ação: carregar, abastecer, pagar'],['Espaço','Freio de estacionamento'],['L','Farol baixo'],['K','Farol alto'],['Z / C','Setas'],['P','Limpador de para-brisa'],['H','Buzina'],['R','Trocar de rádio'],['1','Câmera da cabine'],['2','Câmera externa'],['Shift / Ctrl','Trocar marcha'],['X','Piloto automático'],['B','Retarder'],['Esc','Pausa']]};
+const api=window.api=new Proxy(base,{get:(t,k)=>k in t?t[k]:['deleteSave','sound'].includes(k)?undefined:(...a)=>{log.push([k,a])}});
+const ui=window.ui=new UI(document.getElementById('ui'),api);
+const e=net.edges[0],p=net.at(e,2400,1.9);window.hudData={speed:87,limit:80,rpm:.62,gear:'5',fuel:.43,air:.9,damage:.27,cargoDamage:.02,money:23480,clock:'14:30',day:4,weather:'solchuva',temp:24,job:{cargo:'Móveis',to:'santos',distKm:78,etaMin:64,leftMin:150,pay:3120},nav:{dist:1240,text:'Siga pela SP-150 Anchieta',turn:'reto'},x:p.x,z:p.z,heading:Math.atan2(p.tz,p.tx),route:Array.from({length:200},(_,i)=>[e.x[240+i],e.z[240+i]]).filter(q=>q[0]!=null),peers:[{name:'Juca',x:p.x+300,z:p.z+200}],traffic:[[e.x[250],e.z[250]],[e.x[232],e.z[232]]],lights:true,high:false,blinkL:false,blinkR:true,wiper:1,retarder:0,park:false,cruise:85,cabin:false};
+ui.show(new URLSearchParams(location.search).get('t')||'login');window.ready=1;
+</script></html>

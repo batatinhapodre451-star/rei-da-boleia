@@ -1,0 +1,4 @@
+import {Network} from '../js/network.js';import {buildRoute} from '../js/route.js';const n=new Network();let worst=0;
+for(const a of n.cities)for(const b of n.cities){if(a===b)continue;const r=buildRoute(n,a.depot.x,a.depot.z,b.depot);let g=0;for(let i=2;i<r.P.length-1;i++){g=Math.max(g,r.S[i]-r.S[i-1])}if(g>60||!isFinite(r.len)||r.len<n.route(a.id,b.id).dist*.7)console.log(a.id,b.id,'salto',g|0,r.len|0);worst=Math.max(worst,g)}
+let k=0;for(const e of n.edges)if(!e.loop)for(const f of [.2,.5,.8]){const p=n.at(e,e.len*f,3);for(const h of [0,3.1]){const r=buildRoute(n,p.x,p.z,n.city.sp.depot,h);let g=0;for(let i=2;i<r.P.length-1;i++)g=Math.max(g,r.S[i]-r.S[i-1]);if(g>60)k++;}}
+console.log('pior salto',worst|0,'ruins em rodovia',k);const r=buildRoute(n,n.city.sp.depot.x,n.city.sp.depot.z,n.city.poa.depot);console.log(r.M.map(m=>m.text+' '+(r.S[m.i]|0)).join('\n'));

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Rei da Boleia</title>
+<meta name="claude:search" content="Simulador de caminhão em 3D no navegador, no estilo dos jogos de caminhoneiro para PC. O jogador cria motorista e transportadora, compra caminhões por marca, pega fretes e dirige por rodovias do Brasil, Argentina e Chile, com posto, pedágio, balança, clima, trânsito e multiplayer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/ui.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0d1a14;color:#f4efe2;font-family:sans-serif}#jogo{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}#ui{position:fixed;inset:0;pointer-events:none}#carga{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0f3d2a;z-index:50;transition:opacity .5s;font-size:18px}#carga b{font-size:52px;display:block;line-height:1.1}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="jogo" tabindex="0" aria-label="Jogo"></canvas><div id="ui"></div>
+<div id="carga"><div><b>Rei da Boleia</b><span id="cargaTxt">Asfaltando a BR...</span></div></div>
+<script>addEventListener('error',e=>{const t=document.getElementById('cargaTxt');if(t&&!window.__ok)t.textContent='Não consegui abrir o jogo: '+(e.message||'falha ao baixar um arquivo')+'. Atualize a página.'},true)</script>
+<script type="module" src="js/main.js"></script></body></html>

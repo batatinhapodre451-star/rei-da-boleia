@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three'; import {Environment} from '/js/env.js'; import {GameAudio} from '/js/audio.js';
+const r=new T.WebGLRenderer({antialias:false}); r.setSize(960,540); document.body.append(r.domElement);
+const s=new T.Scene(), c=new T.PerspectiveCamera(60,960/540,.1,6000); c.position.set(-14,3.4,5);
+const M=(col,ro=.9,me=0)=>new T.MeshStandardMaterial({color:col,roughness:ro,metalness:me});
+const B=(x,y,z,w,h,d,m)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d,w>999?300:1,1,d>999?60:1),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;s.add(b);return b};
+const road=M('#3a3a3c');B(0,-.55,0,6000,1,6000,M('#5d7238'));B(0,-.5,0,6000,1,11,road);
+for(let i=-40;i<200;i++)B(i*10,.005,0,4,.01,.15,M('#e8b81a'));
+for(let i=-10;i<80;i++){B(i*30,4,9+(i%3)*4,.5,8,.5,M('#5a4632'));B(i*30,8,9+(i%3)*4,5,4,5,M('#35552a'));B(i*47,5,-30-(i%5)*9,14,10,12,M(['#c9b79c','#b06a4a','#d8d5cb'][Math.abs(i)%3]))}
+B(3,2,2.6,12,2.8,2.5,M('#c8352b',.35,.4));
+const cab=new T.Group();s.add(cab);const ci=M('#1d1f22');[[.95,-.75,0,.5,.5,2.4],[1,.95,0,.4,.3,2.4],[1,0,-1.25,.12,2,.12],[1,0,1.25,.12,2,.12]].forEach(a=>{const b=new T.Mesh(new T.BoxGeometry(a[3],a[4],a[5]),ci);b.position.set(a[0],a[1],a[2]);cab.add(b)});cab.visible=false;
+window.E=null;window.A=GameAudio;
+window.shot=(q,st,o={})=>{ if(!E||E.quality!==q){ if(E) E.setQuality(q); else window.E=new Environment(s,r,c,{quality:q}); }
+ E.cur=null; cab.visible=!!st.inCabin; if(st.inCabin){c.position.set(-14,2.6,2.6);cab.position.copy(c.position);c.lookAt(100,2,2.6)}else{c.position.set(-14,3.4,5);c.lookAt(...(o.look||[20,4,-3]))}
+ E.camVel.set(0,0,0);E.lastCam=null;E.setWiper(!!o.wiper); const f=new T.Vector3(0,0,0);
+ for(let i=0;i<(o.n||30);i++)E.update(.05,{focus:f,speed:0,heading:0,...st}); if(o.strike){E.strike();E.update(.01,{focus:f,heading:0,...st})} E.render();
+ return {night:E.night,wet:E.wet,grip:E.grip,err:r.getContext().getError()} };
+window.ok=1;
+</script>
