@@ -1,0 +1,22 @@
+# Rei da Boleia: contrato entre módulos
+Simulador de caminhão no navegador, inspirado no Euro Truck Simulator 2 (direção pesada, frete, empresa), ambientado no Brasil/Argentina/Chile. Público: PC, jogador brasileiro. Textos em pt-BR, naturais, sem emoji.
+Módulos ES puros, sem build, `import * as THREE from 'three'` (r180, addons em `three/addons/...`). Nenhum arquivo externo (imagem, modelo, som): tudo procedural (geometria, CanvasTexture, WebAudio). Nada de logotipo de marca; só o nome em texto.
+Leia `js/data.js` e `js/network.js` antes. Não edite arquivos de outro dono. Unidades: metros, segundos, radianos. x leste, z sul, y cima.
+**Convenção de heading**: frente = (cos h, 0, sin h). Modelos são construídos com a FRENTE em +X, direita em +Z, cima +Y; o jogo aplica `group.rotation.y = -heading`.
+Orçamento: 60 fps em notebook com GPU comum. < 350 draw calls no mundo, < 700 mil triângulos. Mescle geometria (BufferGeometryUtils.mergeGeometries com vertexColors) e use InstancedMesh. Reaproveite materiais/geometrias, dê dispose ao descarregar.
+
+## js/world.js (agente MUNDO)
+`export class WorldView { constructor(scene, net, {quality:'baixa'|'media'|'alta'}); update(px, pz, dt, {time, night /*0..1*/, wet /*0..1*/, heading}); solidsNear(x,z,r) -> [{x,z,hx,hz,rot}] ; ready(px,pz) -> 0..1 ; warmup(px,pz) /* gera tudo ao redor de forma síncrona */ ; setGate(id, aberto) }`
+Chunks de terreno por distância (LOD, geração fatiada por frame: máx ~5 ms), estradas (malha própria com y = perfil da estrada, faixas brasileiras: amarela entre sentidos, branca tracejada/bordas, mureta central na dual, guard-rail em aterro/serra, placas verdes com destino e km, placas de limite), vegetação instanciada por bioma, cidades, postos, pedágio, balança, aduana, pátios/garagens, mar, postes de luz, semáforos. `solidsNear` devolve OBBs (hx,hz = meia-medida; rot = heading do eixo hx) de prédios, bombas, cabines, muros, postes grossos. O chão que a roda usa é `net.ground(x,z)`: o visual do asfalto tem de coincidir com esse y.
+## js/models.js (agente MODELOS)
+`buildTruck(spec /*TRUCKS[i]*/, {color, plate, company, interior:true}) -> {group, wheels:[{obj, steer:boolean, r}], eye:Vector3, cabin:{steering:Object3D, setGauges({speed,rpm,fuel,gear,hour,odo,warn})}, setLights({low,high,brake,left,right,reverse,park}), mirrors:[{mesh, side}], hitch:Vector3 /*quinta roda*/, dims:{front,rear,width,height}, axleFront, axleRear /*x locais*/, setColor(hex)}`; origem do grupo no chão, no EIXO TRASEIRO (x=0). wheels[].obj: gira em torno do seu Z local para rolar (obj.userData.spin Object3D interno: o jogo faz spin.rotation.z -= v/r*dt) e esterça com obj.rotation.y.
+`buildTrailer(type, {color, company, cargo}) -> {group, wheels, kingpin:0, axle /*distância pino->eixo central, positivo*/, dims:{front,rear,width,height}, setLights}`; origem no pino-rei, no chão, corpo para -X.
+`buildCar(kind 0..7, color) -> {group, dims:{length,width}, setLights({low,brake})}` veículos do trânsito inspirados em carros comuns do Brasil, além de ônibus, caminhão e moto; barato (<=3 draw calls, geometria compartilhada). Origem no centro, no chão. 
+`buildCharacter(char /*opções CHARACTER: índices {skin,hair,hairColor,beard,hat,shirt,pants,body}*/) -> {group, update(dt, 'idle'|'drive'|'walk')}` origem nos pés, ~1,75 m.
+## js/env.js (agente CLIMA E SOM)
+`export class Environment { constructor(scene, renderer, camera, {quality}); update(dt, {hour /*0..24*/, weather /*chave de WEATHER*/, focus:Vector3, speed, inCabin, headlights}); night; wet; grip; wind; flash; render(); resize(w,h); setQuality(q) }`: céu, sol/lua/estrelas, nuvens, névoa, sombra que segue `focus`, transição suave entre climas, chuva/granizo em partículas, respingo no asfalto, raio, gotas no para-brisa (quando inCabin; com limpador `setWiper(on)`), bloom, tonemapping.
+## js/audio.js (mesmo agente)
+`export class GameAudio { start() /*após clique*/; update(dt,{rpm,load,speed,gear,surf,rain,wind,inCabin,brake,engineOn,retarder,blinker,reverse}); play(nome) /*'horn'(on),'air','gear','crash','coin','click','thunder','hook','refuel','toll'*/; horn(on); setVolume({master,motor,musica}); radio(next) -> nome da estação; stop() }` tudo sintetizado, rádio com estações procedurais originais (sertanejo, forró, samba, rock).
+## js/ui.js + css/ui.css (agente INTERFACE)
+Ver o resumo do agente. `export class UI { constructor(root, api) }`.
+## js/main.js, physics.js, traffic.js, state.js, net-play.js (coordenador)

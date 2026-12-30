@@ -1,0 +1,118 @@
+// Dados do jogo: tudo que é conteúdo editável mora aqui.
+// maxTon = carga útil máxima; maxValue = valor máximo de carga que a seguradora libera; body = formato da cabine
+export const BRANDS = {
+  mercedes: { name: 'Mercedes-Benz', accent: '#c9d1d9' },
+  volkswagen: { name: 'Volkswagen', accent: '#2f6fd0' },
+  ford: { name: 'Ford', accent: '#1b4f9c' },
+  iveco: { name: 'Iveco', accent: '#1554b5' },
+  volvo: { name: 'Volvo', accent: '#7d8ea3' },
+  scania: { name: 'Scania', accent: '#d2342a' },
+  daf: { name: 'DAF', accent: '#e07b1a' },
+  man: { name: 'MAN', accent: '#9aa3ab' },
+};
+export const TRUCKS = [
+  { id: 'mb1113', brand: 'mercedes', name: 'L 1113', year: 1982, used: true, price: 40000, hp: 130, torque: 380, gears: 5, tank: 150, kmL: 3.6, maxTon: 9, maxValue: 60000, vmax: 90, mass: 5200, body: 'classic', axles: 2, colors: ['#2f6fb3', '#c9b27a', '#b5332b'] },
+  { id: 'cargo1722', brand: 'ford', name: 'Cargo 1722', year: 2008, used: true, price: 78000, hp: 220, torque: 820, gears: 6, tank: 275, kmL: 3.2, maxTon: 14, maxValue: 120000, vmax: 100, mass: 6100, body: 'flat', axles: 2, colors: ['#e9e9e6', '#1b4f9c', '#c2261c'] },
+  { id: 'scania113', brand: 'scania', name: '113 H 360', year: 1996, used: true, price: 125000, hp: 360, torque: 1665, gears: 10, tank: 400, kmL: 2.6, maxTon: 24, maxValue: 200000, vmax: 110, mass: 7200, body: 'flat', axles: 2, colors: ['#d2342a', '#f1b31c', '#1f4e8c'] },
+  { id: 'constellation', brand: 'volkswagen', name: 'Constellation 19.360', year: 2016, used: true, price: 210000, hp: 360, torque: 1600, gears: 12, tank: 500, kmL: 2.7, maxTon: 26, maxValue: 320000, vmax: 110, mass: 7100, body: 'mid', axles: 2, colors: ['#f2f2ef', '#c2261c', '#24577a'] },
+  { id: 'stralis', brand: 'iveco', name: 'Hi-Way 440', year: 2018, used: true, price: 265000, hp: 440, torque: 2100, gears: 12, tank: 600, kmL: 2.6, maxTon: 30, maxValue: 450000, vmax: 115, mass: 7500, body: 'high', axles: 3, colors: ['#1554b5', '#f2f2ef', '#3c4147'] },
+  { id: 'axor2544', brand: 'mercedes', name: 'Axor 2544', year: 2019, used: true, price: 310000, hp: 439, torque: 2200, gears: 12, tank: 600, kmL: 2.6, maxTon: 32, maxValue: 550000, vmax: 115, mass: 8200, body: 'mid', axles: 3, colors: ['#f2f2ef', '#8b1e1e', '#2b3a55'] },
+  { id: 'meteor', brand: 'volkswagen', name: 'Meteor 29.530', year: 2025, price: 690000, hp: 530, torque: 2600, gears: 12, tank: 800, kmL: 2.5, maxTon: 40, maxValue: 1200000, vmax: 120, mass: 8800, body: 'high', axles: 3, colors: ['#c2261c', '#f2f2ef', '#1d2833'] },
+  { id: 'xf530', brand: 'daf', name: 'XF 530', year: 2025, price: 740000, hp: 530, torque: 2600, gears: 12, tank: 850, kmL: 2.6, maxTon: 42, maxValue: 1400000, vmax: 120, mass: 8700, body: 'high', axles: 3, colors: ['#e07b1a', '#f2f2ef', '#14324f'] },
+  { id: 'tgx', brand: 'man', name: 'TGX 29.480', year: 2024, price: 700000, hp: 480, torque: 2400, gears: 12, tank: 800, kmL: 2.6, maxTon: 40, maxValue: 1250000, vmax: 120, mass: 8600, body: 'high', axles: 3, colors: ['#8a939b', '#b3231d', '#f2f2ef'] },
+  { id: 'actros', brand: 'mercedes', name: 'Actros 2653', year: 2025, price: 820000, hp: 530, torque: 2600, gears: 12, tank: 900, kmL: 2.8, maxTon: 45, maxValue: 1800000, vmax: 120, mass: 8900, body: 'high', axles: 3, colors: ['#d9dde0', '#17202b', '#0f5a7a'] },
+  { id: 'fh540', brand: 'volvo', name: 'FH 540', year: 2026, price: 930000, hp: 540, torque: 2600, gears: 12, tank: 900, kmL: 2.8, maxTon: 50, maxValue: 2500000, vmax: 120, mass: 9000, body: 'high', axles: 3, colors: ['#1d3f73', '#f2f2ef', '#8f1d1d'] },
+  { id: 's770', brand: 'scania', name: '770 S V8', year: 2026, price: 1350000, hp: 770, torque: 3700, gears: 14, tank: 1000, kmL: 2.4, maxTon: 60, maxValue: 5000000, vmax: 125, mass: 9400, body: 'high', axles: 3, colors: ['#d2342a', '#101418', '#e8b21e'] },
+];
+export const TRAILERS = {
+  bau: { name: 'Baú', length: 13.6, mass: 7000 }, sider: { name: 'Sider', length: 13.6, mass: 6800 },
+  graneleiro: { name: 'Graneleiro', length: 12.6, mass: 6200 }, frigorifico: { name: 'Frigorífico', length: 13.6, mass: 8200 },
+  tanque: { name: 'Tanque', length: 12, mass: 7200 }, prancha: { name: 'Prancha', length: 13, mass: 8500 },
+  curta: { name: 'Carga seca curta', length: 8, mass: 3600 },
+};
+export const CARGO = [
+  { id: 'banana', name: 'Banana', trailer: 'curta', ton: [4, 9], value: [9000, 26000], rate: 1.0 },
+  { id: 'tijolo', name: 'Tijolo e telha', trailer: 'curta', ton: [6, 9], value: [6000, 14000], rate: .95 },
+  { id: 'moveis', name: 'Móveis', trailer: 'curta', ton: [3, 7], value: [25000, 58000], rate: 1.1 },
+  { id: 'racao', name: 'Ração', trailer: 'curta', ton: [6, 13], value: [15000, 38000], rate: 1.0 },
+  { id: 'soja', name: 'Soja a granel', trailer: 'graneleiro', ton: [14, 32], value: [35000, 90000], rate: 1.0 },
+  { id: 'milho', name: 'Milho', trailer: 'graneleiro', ton: [12, 30], value: [22000, 55000], rate: .97 },
+  { id: 'cafe', name: 'Café em sacas', trailer: 'sider', ton: [12, 26], value: [180000, 420000], rate: 1.35 },
+  { id: 'bebida', name: 'Bebidas', trailer: 'sider', ton: [12, 27], value: [60000, 160000], rate: 1.1 },
+  { id: 'bobina', name: 'Bobinas de aço', trailer: 'prancha', ton: [20, 34], value: [120000, 230000], rate: 1.2 },
+  { id: 'carne', name: 'Carne congelada', trailer: 'frigorifico', ton: [16, 27], value: [280000, 640000], rate: 1.45 },
+  { id: 'vinho', name: 'Vinho', trailer: 'frigorifico', ton: [12, 24], value: [250000, 700000], rate: 1.45 },
+  { id: 'combustivel', name: 'Combustível', trailer: 'tanque', ton: [22, 38], value: [130000, 260000], rate: 1.5 },
+  { id: 'eletro', name: 'Eletrônicos', trailer: 'bau', ton: [8, 18], value: [900000, 2400000], rate: 2.0 },
+  { id: 'remedio', name: 'Medicamentos', trailer: 'bau', ton: [6, 15], value: [1000000, 4500000], rate: 2.2 },
+  { id: 'escavadeira', name: 'Escavadeira', trailer: 'prancha', ton: [28, 45], value: [600000, 1100000], rate: 2.0 },
+  { id: 'turbina', name: 'Transformador industrial', trailer: 'prancha', ton: [45, 58], value: [1800000, 4800000], rate: 2.9 },
+];
+// lat/lon levemente ajustados para o jogo; elev em metros do mundo do jogo; size 1..3
+export const CITIES = [
+  { id: 'sp', name: 'São Paulo', uf: 'SP', lat: -23.4, lon: -46.8, elev: 105, size: 3, biome: 'mata' },
+  { id: 'santos', name: 'Santos', uf: 'SP', lat: -24.5, lon: -46.0, elev: 5, size: 2, biome: 'litoral' },
+  { id: 'rio', name: 'Rio de Janeiro', uf: 'RJ', lat: -22.8, lon: -43.4, elev: 5, size: 3, biome: 'litoral' },
+  { id: 'bh', name: 'Belo Horizonte', uf: 'MG', lat: -19.9, lon: -43.9, elev: 115, size: 3, biome: 'mata' },
+  { id: 'cwb', name: 'Curitiba', uf: 'PR', lat: -25.4, lon: -49.4, elev: 118, size: 2, biome: 'araucaria' },
+  { id: 'floripa', name: 'Florianópolis', uf: 'SC', lat: -27.6, lon: -48.9, elev: 5, size: 2, biome: 'litoral' },
+  { id: 'poa', name: 'Porto Alegre', uf: 'RS', lat: -30.0, lon: -51.2, elev: 8, size: 3, biome: 'pampa' },
+  { id: 'foz', name: 'Foz do Iguaçu', uf: 'PR', lat: -25.5, lon: -54.4, elev: 45, size: 1, biome: 'mata' },
+  { id: 'cg', name: 'Campo Grande', uf: 'MS', lat: -20.5, lon: -54.6, elev: 65, size: 2, biome: 'cerrado' },
+  { id: 'cuiaba', name: 'Cuiabá', uf: 'MT', lat: -15.6, lon: -56.1, elev: 40, size: 2, biome: 'cerrado' },
+  { id: 'goiania', name: 'Goiânia', uf: 'GO', lat: -16.9, lon: -49.6, elev: 95, size: 2, biome: 'cerrado' },
+  { id: 'bsb', name: 'Brasília', uf: 'DF', lat: -15.6, lon: -47.7, elev: 125, size: 2, biome: 'cerrado' },
+  { id: 'ssa', name: 'Salvador', uf: 'BA', lat: -12.9, lon: -38.8, elev: 8, size: 2, biome: 'litoral' },
+  { id: 'recife', name: 'Recife', uf: 'PE', lat: -8.1, lon: -35.3, elev: 5, size: 2, biome: 'litoral' },
+  { id: 'uru', name: 'Uruguaiana', uf: 'RS', lat: -29.7, lon: -56.6, elev: 14, size: 1, biome: 'pampa' },
+  { id: 'bue', name: 'Buenos Aires', uf: 'ARG', lat: -34.4, lon: -58.8, elev: 6, size: 3, biome: 'pampa' },
+  { id: 'mendoza', name: 'Mendoza', uf: 'ARG', lat: -32.9, lon: -68.2, elev: 85, size: 1, biome: 'andes' },
+  { id: 'stgo', name: 'Santiago', uf: 'CHI', lat: -33.4, lon: -71.4, elev: 70, size: 2, biome: 'andes' },
+];
+// type: dual (pista dupla) ou simple; via: [lat, lon, elev?]
+export const ROADS = [
+  { a: 'sp', b: 'santos', name: 'SP-150 Anchieta', type: 'dual' },
+  { a: 'sp', b: 'rio', name: 'BR-116 Dutra', type: 'dual' },
+  { a: 'sp', b: 'bh', name: 'BR-381 Fernão Dias', type: 'dual' },
+  { a: 'sp', b: 'cwb', name: 'BR-116 Régis Bittencourt', type: 'dual' },
+  { a: 'sp', b: 'goiania', name: 'BR-050', type: 'dual', via: [[-20.2, -48.6]] },
+  { a: 'sp', b: 'cg', name: 'BR-267', type: 'simple' },
+  { a: 'rio', b: 'bh', name: 'BR-040', type: 'dual' },
+  { a: 'rio', b: 'ssa', name: 'BR-101', type: 'simple', via: [[-20.3, -41.2], [-16.5, -39.9]] },
+  { a: 'bh', b: 'bsb', name: 'BR-040', type: 'dual' },
+  { a: 'bh', b: 'ssa', name: 'BR-116', type: 'simple', via: [[-16.2, -41.6]] },
+  { a: 'cwb', b: 'floripa', name: 'BR-101', type: 'dual' },
+  { a: 'cwb', b: 'foz', name: 'BR-277', type: 'simple' },
+  { a: 'floripa', b: 'poa', name: 'BR-101', type: 'dual' },
+  { a: 'poa', b: 'uru', name: 'BR-290', type: 'simple' },
+  { a: 'foz', b: 'cg', name: 'BR-163', type: 'simple' },
+  { a: 'foz', b: 'uru', name: 'BR-285', type: 'simple' },
+  { a: 'cg', b: 'cuiaba', name: 'BR-163', type: 'simple' },
+  { a: 'cuiaba', b: 'goiania', name: 'BR-060', type: 'simple' },
+  { a: 'goiania', b: 'bsb', name: 'BR-060', type: 'dual' },
+  { a: 'bsb', b: 'ssa', name: 'BR-242', type: 'simple' },
+  { a: 'ssa', b: 'recife', name: 'BR-101', type: 'dual' },
+  { a: 'uru', b: 'bue', name: 'RN 14', type: 'dual', border: .12 },
+  { a: 'bue', b: 'mendoza', name: 'RN 7', type: 'simple' },
+  { a: 'mendoza', b: 'stgo', name: 'Paso Los Libertadores', type: 'simple', border: .5, via: [[-32.7, -69.5, 190], [-32.95, -70.3, 185]] },
+];
+export const WEATHER = {
+  limpo: { name: 'Céu limpo', rain: 0, cloud: .15, fog: 0, wind: .1, grip: 1 },
+  nublado: { name: 'Nublado', rain: 0, cloud: .8, fog: .1, wind: .25, grip: 1 },
+  solchuva: { name: 'Chuva com sol', rain: .3, cloud: .35, fog: 0, wind: .1, grip: .85 },
+  garoa: { name: 'Garoa', rain: .15, cloud: .85, fog: .3, wind: .1, grip: .88 },
+  chuva: { name: 'Chuva', rain: .5, cloud: .92, fog: .35, wind: .3, grip: .76 },
+  ventania: { name: 'Chuva de vento', rain: .7, cloud: .95, fog: .4, wind: 1, grip: .7 },
+  temporal: { name: 'Temporal com raios', rain: 1, cloud: 1, fog: .5, wind: .7, grip: .62, storm: true },
+  granizo: { name: 'Granizo', rain: .5, cloud: 1, fog: .4, wind: .5, grip: .55, hail: true, storm: true },
+  neblina: { name: 'Neblina', rain: 0, cloud: .7, fog: 1, wind: .05, grip: .95 },
+};
+export const CHARACTER = {
+  skin: ['#f3cfb3', '#dba982', '#b97f56', '#8a5636', '#573321'],
+  hair: ['curto', 'medio', 'longo', 'cacheado', 'careca'], hairColor: ['#17120f', '#4a2e1b', '#a8712f', '#8d8d8d', '#a33a1e'],
+  beard: ['nenhuma', 'bigode', 'barba', 'cavanhaque'], hat: ['nenhum', 'bone', 'chapeu'],
+  shirt: ['#c8352b', '#245fa8', '#f1b31c', '#2c7a47', '#eceae4', '#22262b'], pants: ['#2b3d5c', '#3a3a3a', '#7b6a4e'],
+  body: ['a', 'b'],
+};
+export const START_MONEY = 65000, DIESEL = 6.1;
+export const COMPANIES = ['Transbrasa', 'Agro Cerrado', 'Casa Tropeiro', 'Porto Azul', 'Sul Minas Log', 'Frigo Pampa', 'Metalúrgica Ipê', 'Distribuidora Aurora', 'Atacado Mangabeira', 'Cooper Serra'];
