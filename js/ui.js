@@ -54,7 +54,7 @@ class MapArt {
   fit(w, hh, pts, m = 30) { const xs = pts.map(p => p.x), zs = pts.map(p => p.z), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs); return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, s: Math.min((w - m * 2) / Math.max(800, x1 - x0), (hh - m * 2) / Math.max(800, z1 - z0)) }; }
   // v:{x,z,s,rot}  o:{route,routeEdges,me,peers,traffic,labels,facil,cy,hot}
   draw(cv, v, o = {}) {
-    const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, H = cv.clientHeight; if (!w || !H) return;
+    const K = o.k || 1, dpr = Math.min(2, devicePixelRatio || 1) * K, w = cv.clientWidth / K, H = cv.clientHeight / K; if (!w || !H) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); }
     const c = cv.getContext('2d'), cx = w / 2, cy = o.cy ? H * o.cy : H / 2, rot = v.rot || 0, cs = Math.cos(rot), sn = Math.sin(rot), R = Math.hypot(w, H) / v.s;
     const S = (x, z) => { const a = (x - v.x) * v.s, b = (z - v.z) * v.s; return [cx + a * cs - b * sn, cy + a * sn + b * cs]; };
@@ -87,6 +87,7 @@ export class UI {
   }
   // ---------- infraestrutura ----------
   get map() { return this._map ||= this.api.net ? new MapArt(this.api.net) : null; }
+  get escala() { return Math.max(1, Math.min(innerWidth / 1500, innerHeight / 800)); }
   #key(e) {
     const t = e.target, txt = t?.matches?.('input:not([type=range]):not([type=checkbox]),textarea'), inChat = t === this.chatIn;
     if (!this.screen && this.elModal.hidden && !inChat) { if (e.key === 'Enter' && !e.repeat && !this.elHud.hidden && this.online()) { e.preventDefault(); e.stopImmediatePropagation(); this.openChat(); } return; }
@@ -223,7 +224,7 @@ export class UI {
     if (!j) { det.replaceChildren(h('p.vazio', 'Escolha um frete para ver a rota.')); return; } const cv = h('canvas.mini', { role: 'img', 'aria-label': `Rota de ${cidade(j.from)} a ${cidade(j.to)}` }), ac = this.btn('Aceitar frete', () => this.api.acceptJob(j.id), 'primario largo'); ac.disabled = !j.ok;
     det.replaceChildren(cv, h('div.rota', h('span', h('b', cidade(j.from)), h('small', j.company)), h('i'), h('span', h('b', cidade(j.to)), h('small', j.dest))), h('dl.pares', par('Carga', `${j.cargo.name}, ${N1.format(j.ton)} t`), par('Carreta', j.trailer?.name), par('Valor segurado', brl(j.value)), par('Prazo', `${hrs(j.hours)} para ${num(j.km)} km`), par('Por km', 'R$ ' + (j.pay / (j.km || 1)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))), h('p.total', h('span', 'Frete'), h('b', brl(j.pay))), j.ok ? '' : h('p.motivo', j.why, j.truckNeeded && h('small', 'Serve a partir de: ' + (full(specOf(j.truckNeeded)) || j.truckNeeded))), ac);
     const r = await this.get('route', j.from, j.to), net = this.api.net; if (!r || !this.map || !cv.isConnected) return; const pts = [net.city[j.from], net.city[j.to]]; for (const l of r.legs) for (let i = 0; i < l.e.n; i += 40) pts.push({ x: l.e.x[i], z: l.e.z[i] });
-    const go = () => this.map.draw(cv, this.map.fit(cv.clientWidth, cv.clientHeight, pts, 38), { routeEdges: r.legs.map(l => l.e), labels: true, hot: [j.from, j.to], onlyHot: true }); go(); this.onresize = go;
+    const go = () => { const k = this.escala; this.map.draw(cv, this.map.fit(cv.clientWidth / k, cv.clientHeight / k, pts, 38), { k, routeEdges: r.legs.map(l => l.e), labels: true, hot: [j.from, j.to], onlyHot: true }); }; go(); this.onresize = go;
   }
   async e_garagem(c, ts, at) {
     const st = this.st.gar ||= {}, t = ts.find(x => x.uid === st.uid) || at; if (!t) return h('div.lado.medio.solo', h('section.placa', h('p.vazio', 'A garagem está vazia. Passe na concessionária.'))); const s = specOf(t.spec); this.pv('previewTruck', s.id, t.color);
@@ -231,7 +232,7 @@ export class UI {
     return h('div.lado.medio.solo', h('section.placa.rolar', { 'data-sc': 'g' }, ts.length > 1 && h('ul.pilha.curta', { 'data-nav': 'v' }, ts.map(x => { const q = specOf(x.spec); return h('li', h('button.opcao', { type: 'button', 'data-k': 'u' + x.uid, 'aria-pressed': String(x === t), onclick: () => { st.uid = x.uid; this.show('escritorio'); } }, truckSvg(q, x.color), h('span', h('b', full(q)), h('small', x.active ? 'Em uso' : num(x.km) + ' km rodados')))); })),
       h('div.cab', h('h1', full(s)), h('small', `${s.year}, ${num(t.km)} km rodados${t.active ? ', em uso' : ''}`)), !t.active && this.btn('Usar este caminhão', re(() => a.selectTruck(t.uid)), 'primario largo'),
       h('div.estado', h('span', 'Conservação'), h('span.barra', { 'data-n': t.damage > .5 ? 'ruim' : t.damage > .2 ? 'medio' : 'bom' }, h('i', { style: `width:${(1 - cl01(t.damage)) * 100}%` })), h('b', pct(1 - cl01(t.damage))), this.btn(t.damage > .005 ? 'Consertar, ' + brl(rc) : 'Em ordem', re(() => a.repair(t.uid)), '', { disabled: !(t.damage > .005), 'data-k': 'rep' }), h('span', 'Diesel'), h('span.barra', { 'data-n': t.fuel < .15 ? 'ruim' : '' }, h('i', { style: `width:${cl01(t.fuel) * 100}%` })), h('b', num(t.fuel * s.tank) + ' L'), this.btn(t.fuel < .99 ? 'Encher o tanque' : 'Tanque cheio', re(() => a.refuel(t.uid)), '', { disabled: !(t.fuel < .99), 'data-k': 'abs' })),
-      h('h2', 'Pintura'), h('div.linha', h('span.rot', a.paintCost != null ? brl(typeof a.paintCost === 'function' ? a.paintCost(t.uid) : a.paintCost) : 'Cor'), this.swatches([...new Set([...s.colors, ...CORES])].slice(0, 9), t.color, async x => { if (x !== t.color && await this.run(() => a.paint(t.uid, x))) this.show('escritorio'); }, 'Pintura')),
+      h('h2', 'Pintura'), h('div.linha', h('span.rot', a.paintCost != null ? brl(typeof a.paintCost === 'function' ? a.paintCost(t.uid) : a.paintCost) : 'Cor'), this.swatches([...new Set([...s.colors, ...CORES])].slice(0, 8), t.color, async x => { if (x !== t.color && await this.run(() => a.paint(t.uid, x))) this.show('escritorio'); }, 'Pintura')),
       h('h2', 'Oficina'), h('ul.oficina', (up || []).map(u => h('li', h('div', h('b', u.name), h('small', u.desc)), u.owned ? h('span.tem', 'Instalado') : this.btn(brl(u.price), re(() => a.buyUpgrade(t.uid, u.id)), '', { disabled: u.price > c.money, 'data-k': 'up' + u.id, 'aria-label': `Comprar ${u.name} por ${brl(u.price)}` })))),
       h('div.vender', h('small', ts.length > 1 ? 'Valor de revenda hoje' : 'Você precisa ficar com pelo menos um caminhão.'), this.btn('Vender por ' + brl(sp), async () => { if (await this.ask('Vender caminhão', `O ${full(s)} sai da frota e entram ${brl(sp)} no caixa.`, 'Vender', true)) { await a.sellTruck(t.uid); st.uid = null; return this.refresh(); } }, 'fino', { disabled: ts.length < 2 }))));
   }
@@ -297,7 +298,7 @@ export class UI {
     t(q.dist, j ? num(j.distKm) + ' km' : 'Rota livre'); t(q.eta, j ? mins(j.etaMin) : ''); t(q.hora, d.clock || '');
     const n = d.nav; q.ni.parentNode.hidden = !n; if (n) { const tn = IC[n.turn] ? n.turn : 'reto'; if (q._t !== tn) { q._t = tn; q.ni.replaceChildren(ic(tn)); } t(q.nd, typeof n.dist === 'number' ? n.dist >= 1000 ? N1.format(n.dist / 1000) + ' km' : Math.round(n.dist / 10) * 10 + ' m' : n.dist || ''); t(q.nt, n.text || ''); }
     if (this.elHud.hidden || !this.map || d.x == null) return; const alvo = sp > 70 ? .19 : sp > 35 ? .27 : .4; this.gs = this.gs ? this.gs + (alvo - this.gs) * .12 : alvo;
-    this.map.draw(q.cv, { x: d.x, z: d.z, s: this.gs, rot: -(d.heading || 0) - Math.PI / 2 }, { cy: .7, route: d.route, peers: d.peers, traffic: d.traffic, facil: true, me: { x: d.x, z: d.z, heading: d.heading } });
+    this.map.draw(q.cv, { x: d.x, z: d.z, s: this.gs, rot: -(d.heading || 0) - Math.PI / 2 }, { k: this.escala, cy: .7, route: d.route, peers: d.peers, traffic: d.traffic, facil: true, me: { x: d.x, z: d.z, heading: d.heading } });
   }
   radio(nome) { const r = this.q.radio; clearTimeout(this._r); r.hidden = !nome; if (!nome) return; r.textContent = 'Rádio: ' + nome; this._r = setTimeout(() => r.hidden = true, 5000); }
   chat(nm, texto) { const f = this.q.chat, l = h('p', h('b', String(nm).slice(0, 20) + ': '), String(texto).slice(0, 200)); f.append(l); while (f.children.length > 6) f.firstChild.remove(); setTimeout(() => l.classList.add('velha'), 12000); }
