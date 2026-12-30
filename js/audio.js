@@ -92,9 +92,10 @@ export class GameAudio {
     set(e.clG.gain, (.2 - .08 * h) * (1 - load * .25)); for (const o of e.osc) { set(o.s.frequency, fire * o.o, .04); set(o.g.gain, o.b * (.45 + .75 * load + .3 * h)); }
     set(e.jakeG.gain, run * ret * clamp((rpm - 800) / 700) * .85, .05);
     set(e.intakeG.gain, .05 + .3 * load * h + .05 * h); set(e.intakeF.frequency, 260 + rpm * .35);
-    e.spool += ((on ? clamp(load * .75 + .25 * h) * clamp((rpm - 700) / 800) : 0) - e.spool) * (1 - Math.exp(-dt * (load > e.spool ? 1.6 : 3)));
-    if (e.spool > .55 && load < .1 && !e.bov) { e.bov = 1; this._nz(.35, 'bandpass', 2600, 900, 1.2, .1, this.motor); } if (load > .4) e.bov = 0;
-    const tf = 1800 + 5200 * e.spool + rpm * .5; set(e.turbo.frequency, tf); set(e.turbo2.frequency, tf * 1.51); set(e.tG.gain, run * e.spool * e.spool * .03); set(e.tnF.frequency, tf * .8); set(e.tnG.gain, run * e.spool * .11);
+    e.spool += ((on ? clamp(load * .75 + .25 * h) * clamp((rpm - 700) / 800) : 0) - e.spool) * (1 - Math.exp(-dt * (load > e.spool ? .9 : .7)));
+    e.off = load < .1 ? (e.off || 0) + dt : 0; const tb = n0(s.turbo, 1); // alívio da turbina só quando o motorista tira o pé, nunca na troca de marcha
+    if (e.spool > .5 && e.off > .7 && !e.bov) { e.bov = 1; this._nz(.3, 'bandpass', 1700, 700, 1, .05 * tb, this.motor); } if (load > .4) e.bov = 0;
+    const tf = 1300 + 1900 * e.spool + rpm * .2; set(e.turbo.frequency, tf); set(e.turbo2.frequency, tf * 1.51); set(e.tG.gain, run * e.spool * e.spool * .006 * tb); set(e.tnF.frequency, tf * .8); set(e.tnG.gain, run * e.spool * .05 * tb);
 
     const v = clamp(sp / 28, 0, 1.4), offs = s.surf === undefined || s.surf === null ? 0 : typeof s.surf === 'number' ? clamp(s.surf) : /asf|road|estr|pista|conc/i.test(s.surf) ? 0 : 1;
     const lf = .7 + .3 * Math.sin(t * .9) + .25 * Math.sin(t * 2.3 + 1);
@@ -126,7 +127,7 @@ export class GameAudio {
     switch (name) {
       case 'horn': return this.horn(arg !== false);
       case 'air': this._nz(.75, 'highpass', 4200, 1400, .8, .3, X, t, .01); this._nz(.12, 'bandpass', 900, 500, 1, .3, X); break;
-      case 'gear': this._tone(130, .09, 'triangle', .35, X, t, 60); this._nz(.05, 'bandpass', 1500, 700, 2, .4, X); this._nz(.14, 'highpass', 3800, 2200, .7, .07, X, t + .07); break;
+      case 'gear': if (t - (this.gearT ?? -9) < .7) break; this.gearT = t; this._tone(92, .1, 'sine', .16, X, t, 58, .012); this._nz(.05, 'lowpass', 620, 300, .7, .12, X, t, .008); break;
       case 'crash': this._nz(.7, 'lowpass', 3200, 160, .8, 1, X); this._tone(85, .45, 'sine', .9, X, t, 32); for (const f of [312, 497, 863, 1420]) this._tone(f * (.95 + Math.random() * .1), .5 + Math.random() * .4, 'triangle', .13, X); for (let i = 0; i < 7; i++) this._nz(.09, 'bandpass', 3500 + Math.random() * 3500, 0, 8, .3, X, t + .1 + Math.random() * .6); break;
       case 'coin': this._tone(1319, .09, 'triangle', .22); this._tone(1760, .42, 'triangle', .24, this.fx, t + .08); this._tone(3520, .3, 'sine', .06, this.fx, t + .08); break;
       case 'click': this._tick2(2100, .13); break;
