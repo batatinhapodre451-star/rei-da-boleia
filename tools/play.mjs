@@ -2,12 +2,12 @@
 import { createRequire } from 'module'; import fs from 'fs'; const require = createRequire('/opt/'); let pw; try { pw = require('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); }
 const port = process.env.PORT || 8090; process.env.PORT = port; await import('./serve.js'); fs.mkdirSync('shots', { recursive: true });
 const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 960, height: 540 } }); const errs = [];
-p.on('pageerror', e => errs.push('EXC ' + e.stack?.slice(0, 500))); p.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|GL Driver/i.test(m.text()) && errs.push(m.type() + ' ' + m.text().slice(0, 300)));
+p.on('pageerror', e => errs.push('EXC ' + e.message + ' ' + (e.stack || '').slice(0, 500))); p.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|GL Driver/i.test(m.text()) && errs.push(m.type() + ' ' + m.text().slice(0, 300)));
 await p.route('https://cdn.jsdelivr.net/npm/three@0.180.0/**', r => r.fulfill({ path: 'node_modules/three/' + new URL(r.request().url()).pathname.split('three@0.180.0/')[1], contentType: 'text/javascript' })); await p.route('https://fonts.g*/**', r => r.abort());
 await p.addInitScript(() => { window.__manual = true; if (!localStorage.getItem('rdb:opcoes')) localStorage.setItem('rdb:opcoes', '{"quality":"media"}'); });
-let t = Date.now(); const log = (...a) => console.log(((Date.now() - t) / 1000).toFixed(1), ...a); const shot = async n => { await p.evaluate(() => jogo.step(.016)); await p.screenshot({ path: `shots/${n}.png` }); log('foto', n); };
+let t = Date.now(); const log = (...a) => console.log(((Date.now() - t) / 1000).toFixed(1), ...a); const shot = async n => { await p.evaluate(() => { for (let i = 0; i < 4; i++) jogo.step(.02); }); await p.screenshot({ path: `shots/${n}.png` }); log('foto', n); };
 export { p, b, errs, log, shot };
-await p.goto(`http://localhost:${port}/`); await p.waitForFunction(() => window.jogo || false, null, { timeout: 120000 }).catch(() => { }); if (errs.length) console.log(errs.join('\n')); if (!await p.evaluate(() => !!window.jogo)) { await p.screenshot({ path: 'shots/falha.png' }); await b.close(); process.exit(1); }
+await p.goto(`http://localhost:${port}/`); await p.waitForFunction(() => window.jogo || false, null, { timeout: 25000 }).catch(() => { }); if (errs.length) console.log(errs.join('\n')); if (!await p.evaluate(() => !!window.jogo)) { await p.screenshot({ path: 'shots/falha.png' }); await b.close(); process.exit(1); }
 const only = process.argv[2] || 'tudo';
 await p.waitForTimeout(600); await shot('01-login');
 await p.evaluate(async () => { await jogo.api.register('teste', '1234'); await jogo.api.createCareer({ character: { name: 'Teste', skin: 1, hair: 0, hairColor: 0, beard: 1, hat: 1, shirt: 0, pants: 0, body: 0 }, company: { name: 'Teste Transportes', color: '#c8352b', hq: 'sp' }, truckId: 'mb1113', color: '#2f6fb3', coop: false }); }); await shot('02-escritorio');

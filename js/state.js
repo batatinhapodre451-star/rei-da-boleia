@@ -36,11 +36,11 @@ export class Career {
     }
     this.jobCache = { key, list }; return this.#check(list);
   }
-  #check(list) { const s = spec(this.truck.id), mv = this.maxValue(this.truck); for (const j of list) { j.why = ''; if (j.ton > s.maxTon) j.why = `Peso demais: o ${s.name} puxa até ${s.maxTon} t`; else if (j.value > mv) j.why = `Seguradora libera até ${money(mv)} neste caminhão`; else if (this.truck.damage > .7) j.why = 'Caminhão precisa de oficina antes de carregar'; j.ok = !j.why; const n = !j.ok && TRUCKS.find(t => t.maxTon >= j.ton && t.maxValue >= j.value); j.truckNeeded = n ? n.name : null; } return list; }
+  #check(list) { const s = spec(this.truck.id), mv = this.maxValue(this.truck); for (const j of list) { j.why = ''; if (j.ton > s.maxTon) j.why = `Peso demais: o ${s.name} puxa até ${s.maxTon} t`; else if (j.value > mv) j.why = `Seguradora libera até ${money(mv)} neste caminhão`; else if (this.truck.damage > .7) j.why = 'Caminhão precisa de oficina antes de carregar'; j.ok = !j.why; const n = !j.ok && TRUCKS.find(t => t.maxTon >= j.ton && t.maxValue >= j.value); j.truckNeeded = n ? n.id : null; } return list; }
   settle(job, r) { // r: {cargoDamage, late (h), fines}
     const cut = Math.min(1, r.cargoDamage * 2.2), lateCut = Math.min(.6, Math.max(0, r.late) * .06), base = job.pay * (1 - lateCut), damageCost = Math.round(job.pay * cut), bonus = r.cargoDamage < .02 && r.late <= 0 ? Math.round(job.pay * .08) : 0, total = Math.round(base - damageCost + bonus), before = this.level;
     this.pay(total, `Frete ${job.cargo.name}: ${CITIES.find(c => c.id === job.to).name}`); const xp = Math.round(job.km * .35 * job.cargo.rate + bonus / 60); this.xp += xp; this.rep = Math.max(0, Math.min(100, this.rep + (cut > .3 ? -8 : cut > .08 ? -2 : 3) - (r.late > 0 ? 4 : 0))); this.done++; this.city = job.to; this.jobCache = null;
-    return { ok: cut < .9, cargo: job.cargo.name, to: CITIES.find(c => c.id === job.to).name, pay: Math.round(base), bonus, fines: r.fines, damageCost, xp, levelUp: this.level > before ? this.level : 0, late: Math.max(0, r.late), total };
+    return { ok: cut < .9, cargo: job.cargo.name, to: CITIES.find(c => c.id === job.to).name, pay: Math.round(base), bonus, fines: r.fines, damageCost, xp, levelUp: this.level > before ? this.level : null, late: Math.max(0, r.late), total };
   }
 }
 const plate = () => { const L = () => 'ABCDEFGHJKLMNPQRSTUVXZ'[Math.random() * 22 | 0], N = () => Math.random() * 10 | 0; return L() + L() + L() + N() + L() + N() + N(); };

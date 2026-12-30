@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Bag, SEG, MAT, loft, wheelGeo, patch, paintMat } from './models-kit.js';
 const BK = 0x14171a, GL = 0x10181d, W = 0xffffff, cache = {}, paints = {};
 // Luzes: uma textura de 2 pixels (farol | lanterna) por estado, materiais compartilhados
-const lampMats = [0, 1, 2, 3].map(s => { const d = new Uint8Array([...(s & 1 ? [255, 240, 205] : [0, 0, 0]), 255, ...(s & 2 ? [255, 25, 10] : s & 1 ? [110, 6, 3] : [0, 0, 0]), 255]), t = new THREE.DataTexture(d, 2, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 2.6, roughness: .2 }); });
+const lampMats = [0, 1, 2, 3].map(s => { const d = new Uint8Array([...(s & 1 ? [255, 240, 205] : [0, 0, 0]), 255, ...(s & 2 ? [255, 3, 1] : s & 1 ? [110, 6, 3] : [0, 0, 0]), 255]), t = new THREE.DataTexture(d, 2, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 2.6, roughness: .2 }); });
 const wheel = (b, x, z, r, w = .2) => { const g = wheelGeo(r, w, 'front').clone(); if (z < 0) g.rotateY(Math.PI); g.translate(x, r, z); const c = g.attributes.color; (b.k.detail ||= []).push(g); return b; };
 // níveis: [y, frente, trás, meia-largura, raio]; win = índices de vidro
 function shell(b, rows, win, cols) { const L = rows.map(([y, f, k, w, r = .22]) => ({ y, f, b: k, w, r, bow: .06, rb: r * .7, s: cols.map(t => f - r - .02 + (k + r - f) * t) }));
