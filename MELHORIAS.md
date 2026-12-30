@@ -39,7 +39,7 @@ Tamanho: P (horas), M (um dia ou mais), G (vários dias).
 | Mais cidades: Manaus, Belém, Fortaleza, Montevidéu, Assunção | ETS2 (mapas novos) | G |
 | Mais caminhões por marca | ETS2 | G |
 | Rádio pela internet | ETS2 | P |
-| Celular e tablet com controles de toque | Truckers of Europe 3 | M |
+| Celular: versão de teste com toque já está no jogo. Falta ajustar com o retorno de um iPhone 12 de verdade | Truckers of Europe 3 | P |
 
 ## Limites conhecidos
 

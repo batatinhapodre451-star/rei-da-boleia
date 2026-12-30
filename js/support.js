@@ -1,5 +1,6 @@
 // Assistência na estrada, oficina do posto e o mapinha do estado do conjunto.
 import { DIESEL } from './data.js';
+import { TOUCH, words } from './touch.js';
 import { PARTS, tirePrice, partsPrice, bauPrice } from './health.js';
 const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 const col = d => d > .6 ? '#ff5b45' : d > .3 ? '#f4b81c' : '#4fbf7b';
@@ -15,9 +16,9 @@ export function schematic(H, tm, rm, labels) {
   return `<svg viewBox="0 0 80 ${(end + 8).toFixed(0)}" role="img" aria-label="Estado do caminhão visto de cima">${s}</svg>`;
 }
 export class Support {
-  constructor(g) { this.g = g; this.box = el('div', 'rb assist'); this.box.hidden = true; this.mini = el('div', 'rb minimapa'); this.mini.hidden = true; document.body.append(this.mini, this.box); this.on = true; addEventListener('keydown', e => { if (this.box.hidden) return; e.stopImmediatePropagation(); if (e.code === 'Escape' || e.code === 'KeyG') { e.preventDefault(); this.close(); } }, true); }
+  constructor(g) { this.g = g; this.box = el('div', 'rb assist'); this.box.hidden = true; this.mini = el('div', 'rb minimapa'); this.mini.hidden = true; document.body.append(this.mini, this.box); this.on = true; this.mini.addEventListener('click', () => this.onmini?.()); addEventListener('keydown', e => { if (this.box.hidden) return; e.stopImmediatePropagation(); if (e.code === 'Escape' || e.code === 'KeyG') { e.preventDefault(); this.close(); } }, true); }
   get open() { return !this.box.hidden; }
-  tick(show) { const g = this.g(); const v = show && g.H && (this.on || g.H.bad); this.mini.hidden = !v; if (!v) return; const H = g.H, key = JSON.stringify([Object.values(H.p).map(x => x * 20 | 0), H.t.map(x => [x.f, x.w * 8 | 0]), H.r.map(x => [x.f, x.w * 8 | 0]), H.bau * 20 | 0, H.stalled, !!g.rm]); if (key === this.k) return; this.k = key; this.mini.innerHTML = schematic(H, g.tm, g.rm); const p = el('p', H.bad ? 'ruim' : '', H.stalled ? 'Motor parado. G: assistência' : H.flats ? (H.flats > 1 ? H.flats + ' pneus furados' : 'Pneu furado') + '. G: assistência' : H.bad ? 'Precisa de oficina. G: assistência' : 'G: assistência'); this.mini.append(p); }
+  tick(show) { const g = this.g(); const v = show && g.H && (this.on || g.H.bad); this.mini.hidden = !v; if (!v) return; const H = g.H, key = JSON.stringify([Object.values(H.p).map(x => x * 20 | 0), H.t.map(x => [x.f, x.w * 8 | 0]), H.r.map(x => [x.f, x.w * 8 | 0]), H.bau * 20 | 0, H.stalled, !!g.rm]); if (key === this.k) return; this.k = key; this.mini.innerHTML = schematic(H, g.tm, g.rm); const p = el('p', H.bad ? 'ruim' : '', words(H.stalled ? 'Motor parado. G: assistência' : H.flats ? (H.flats > 1 ? H.flats + ' pneus furados' : 'Pneu furado') + '. G: assistência' : H.bad ? 'Precisa de oficina. G: assistência' : 'G: assistência')); this.mini.append(p); }
   close() { this.box.hidden = true; this.g().resume(); }
   show(place) { // place: null (estrada) | {name, tipo}
     const g = this.g(), H = g.H, t = g.truck, road = !place, b = this.box; this.place = place; b.hidden = false; b.replaceChildren(); this.k = null;
@@ -41,6 +42,6 @@ export class Support {
       if (g.rm && H.bau > .02) add('Consertar a carreta', 'Carroceria de volta a 100%', bauPrice(H.bau), 1, () => { g.pay(bauPrice(H.bau), 'Funilaria da carreta'); g.pass(1); H.bau = 0; done('Carreta consertada'); });
       const L = g.tank - g.rig.fuel; if (L > 3) add('Completar o tanque', Math.round(L) + ' L de diesel', L * DIESEL, .2, () => { g.pay(L * DIESEL, 'Diesel: ' + place.name); g.pass(.2); g.rig.fuel = g.tank; done('Tanque cheio'); });
     }
-    if (!acts.children.length) acts.append(el('p', '', 'Tudo em ordem por aqui.')); right.append(acts); const c = el('button', 'fino', 'Voltar para a estrada (Esc)'); c.onclick = () => this.close(); right.append(c); card.append(left, right); b.append(card); (acts.querySelector('.primario') || c).focus();
+    if (!acts.children.length) acts.append(el('p', '', 'Tudo em ordem por aqui.')); right.append(acts); const c = el('button', 'fino', TOUCH ? 'Voltar para a estrada' : 'Voltar para a estrada (Esc)'); c.onclick = () => this.close(); right.append(c); card.append(left, right); b.append(card); (acts.querySelector('.primario') || c).focus();
   }
 }

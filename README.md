@@ -29,6 +29,7 @@ Abra http://localhost:8080. Rodando assim, a carreira fica salva no navegador e 
     node tools/test-state.js     # fretes e física
     node tools/test-progress.js  # habilidades, funcionários e prazos
     node tools/test-route.js     # GPS
+    node tools/test-celular.mjs 8090 direcao  # iPhone 12 emulado (telas, direcao ou pe)
     node tools/trace.mjs         # dirige várias rotas sem gráfico
     node tools/play.mjs          # joga um frete inteiro (precisa do Playwright com Chromium)
 
@@ -37,3 +38,7 @@ Abra http://localhost:8080. Rodando assim, a carreira fica salva no navegador e 
 Gráficos com [Three.js](https://github.com/mrdoob/three.js) (licença MIT). Fontes Oleo Script e Overpass, do Google Fonts.
 
 Projeto de fã, sem vínculo com as fabricantes citadas nem com a SCS Software. Os nomes das marcas pertencem aos seus donos.
+
+## Celular (em teste)
+
+Num celular o jogo troca sozinho para volante, pedais e botões na tela, com gráficos leves e resolução que se ajusta ao aparelho. Jogue deitado. No computador nada muda. Para forçar ou desligar, use `?toque=1` ou `?toque=0` no endereço.

@@ -1,3 +1,4 @@
+import { TOUCH } from './touch.js';
 // Telas rápidas por cima da estrada: ajuda de teclas, mapa grande, modo foto, nome da câmera, voz do GPS e sono.
 const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 export const CAMS = ['Cabine', 'Perseguição', 'Alta', 'Para-choque', 'Vista de cima', 'Lateral para a ré'];
@@ -16,7 +17,7 @@ export class Extras {
   show(m, ev) { this.at = ev?.timeStamp; this.mode = m; this.g.pause(); const b = this.box; b.dataset.m = m; b.hidden = false; b.replaceChildren(); this.camEl.hidden = true; this[m](b); }
   ajuda(b) { const c = el('section', 'ajuda'); c.append(el('h1', '', 'Comandos')); const d = el('dl'); for (const [k, t] of this.g.controls()) { const r = el('div'), q = el('dt'); for (const x of String(k).split(/\s*\/\s*/)) q.append(el('kbd', '', x)); r.append(q, el('dd', '', t)); d.append(r); } const x = el('button', 'primario', 'Voltar para a estrada (Esc)'); x.onclick = () => this.close(); c.append(d, x); b.append(c); x.focus(); }
   mapa(b) {
-    const c = this.cv = el('canvas'), x = el('button', 'primario', 'Fechar mapa (M)'), p = el('p', '', 'Arraste para mover, roda do mouse para aproximar'); x.onclick = () => this.close(); const f = el('footer'); f.append(p, x); b.append(c, f); const r = this.g.rig(); this.v = { x: r.x, z: r.z, s: .035 }; let d = null;
+    const c = this.cv = el('canvas'), x = el('button', 'primario', TOUCH ? 'Fechar mapa' : 'Fechar mapa (M)'), p = el('p', '', TOUCH ? 'Arraste para mover' : 'Arraste para mover, roda do mouse para aproximar'); x.onclick = () => this.close(); const f = el('footer'); const z = el('div', 'zoomt'); for (const [t, k] of [['+', 1.5], ['−', 1 / 1.5]]) { const q = el('button', '', t); q.setAttribute('aria-label', k > 1 ? 'Aproximar' : 'Afastar'); q.onclick = () => this.zoom(k); z.append(q); } f.append(p, z, x); b.append(c, f); const r = this.g.rig(); this.v = { x: r.x, z: r.z, s: .035 }; let d = null;
     c.onpointerdown = e => { d = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); }; c.onpointerup = c.onpointercancel = () => d = null; c.onpointermove = e => { if (!d) return; this.v.x -= (e.clientX - d[0]) / this.v.s; this.v.z -= (e.clientY - d[1]) / this.v.s; d = [e.clientX, e.clientY]; this.draw(); }; c.addEventListener('wheel', e => { e.preventDefault(); this.zoom(Math.exp(-e.deltaY * .0014)); }, { passive: false }); this.draw(); document.fonts?.ready.then(() => this.mode === 'mapa' && this.draw());
   }
   zoom(k) { this.v.s = Math.max(.004, Math.min(.5, this.v.s * k)); this.draw(); }

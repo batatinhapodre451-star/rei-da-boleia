@@ -12,6 +12,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const num = (v, d = 0) => Number.isFinite(v) ? v : d;
 const QUAL = {
+  leve: { rain: 1000, splash: 0, shadow: 512, oct: 2, post: false },
   baixa: { rain: 2500, splash: 0, shadow: 1024, oct: 3, post: false },
   media: { rain: 6000, splash: 260, shadow: 2048, oct: 4, post: true },
   alta: { rain: 11000, splash: 520, shadow: 3072, oct: 5, post: true },

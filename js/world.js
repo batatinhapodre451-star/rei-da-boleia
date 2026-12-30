@@ -15,7 +15,7 @@ const FLORA = { // [espécie, peso, altura mín, máx]
   pampa: { n: 70, k: .3, s: [[SP.eucalipto, .3, 13, 21], [SP.mata, .2, 6, 10], [SP.arbusto, .3, 1.2, 2.4], [SP.capim, .2, 1, 1.6]] },
   andes: { n: 80, k: .6, s: [[SP.alamo, .3, 10, 18], [SP.seco, .4, .9, 1.7], [SP.arbusto, .3, .9, 1.8]] },
 };
-const Q = { baixa: { view: 1500, veg: 520, dens: .5, grass: 0, det: 520 }, media: { view: 2100, veg: 900, dens: .8, grass: 85, det: 750 }, alta: { view: 2500, veg: 1300, dens: 1, grass: 115, det: 950 } };
+const Q = { leve: { view: 1050, veg: 330, dens: .34, grass: 0, det: 380 }, baixa: { view: 1500, veg: 520, dens: .5, grass: 0, det: 520 }, media: { view: 2100, veg: 900, dens: .8, grass: 85, det: 750 }, alta: { view: 2500, veg: 1300, dens: 1, grass: 115, det: 950 } };
 
 export class WorldView {
   constructor(scene, net, { quality = 'media' } = {}) {

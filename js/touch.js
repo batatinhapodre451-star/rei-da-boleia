@@ -1,0 +1,47 @@
+// Controles de toque para celular: volante, pedais, botões, inclinação e resolução que se ajusta ao aparelho.
+export const TOUCH = (() => { try { const f = new URLSearchParams(location.search).get('toque'); if (f) return f === '1'; return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch { return false; } })();
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+// textos que citam teclas viram textos que citam botões
+export const words = t => !TOUCH || typeof t !== 'string' ? t : t.replace(/Solte o freio de mão com Espaço/, 'Toque em Freio de mão para soltar').replace(/durma com J/, 'toque em Dormir').replace(/([Aa])perte G/g, (_, a) => (a === 'A' ? 'Toque' : 'toque') + ' em Socorro').replace(/G: assistência/, 'Toque para socorro');
+const WHEEL = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#0b1712" stroke-width="15"/><circle cx="50" cy="50" r="42" fill="none" stroke="#f4f1e6" stroke-width="10"/><path d="M12 46h28M60 46h28M50 60v28" stroke="#f4f1e6" stroke-width="9"/><circle cx="50" cy="50" r="13" fill="#f4b81c"/><path d="M50 2v11" stroke="#d63a26" stroke-width="7"/></svg>';
+// Toque direto, sem esperar o clique: o segundo dedo não gera clique enquanto o primeiro segura o pedal.
+const press = (q, f) => { let id = null; q.addEventListener('pointerdown', e => { id = e.pointerId; q.classList.add('dedo'); }); q.addEventListener('pointerup', e => { if (e.pointerId !== id) return; id = null; q.classList.remove('dedo'); const r = q.getBoundingClientRect(); if (e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12) f(); }); q.addEventListener('pointercancel', () => { id = null; q.classList.remove('dedo'); }); q.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); };
+export class Touch {
+  constructor(g) { // g: {key(code), settings, drive(), extras, chat(), online(), rig(), resume()}
+    this.g = g; this.in = { throttle: 0, brake: 0, steer: 0 }; this.want = 0; document.documentElement.classList.add('toque'); const b = this.box = el('div', 'rb toques'); b.hidden = true;
+    const hold = (e, on, off) => { let id = null; e.addEventListener('pointerdown', v => { v.preventDefault(); if (id !== null) return; id = v.pointerId; try { e.setPointerCapture(id); } catch { } e.classList.add('dedo'); on(v); }); const up = v => { if (v.pointerId !== id) return; id = null; e.classList.remove('dedo'); off?.(v); }; for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(k, up); this.offs.push(() => { id = null; e.classList.remove('dedo'); off?.(); }); }; this.offs = [];
+    // volante: arrasta para os lados, solta e ele volta
+    const w = this.wheel = el('div', 'volante'); w.innerHTML = WHEEL; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', 'Volante'); let x0 = 0, s0 = 0; hold(w, v => { x0 = v.clientX; s0 = this.in.steer; this.turning = true; }, () => { this.turning = false; this.want = 0; }); w.addEventListener('pointermove', v => { if (this.turning) this.want = clamp(s0 + (v.clientX - x0) / 85, -1, 1); });
+    const L = this.setas = el('div', 'setas'); for (const [t, d, n] of [['◀', -1, 'Virar à esquerda'], ['▶', 1, 'Virar à direita']]) { const q = el('button', '', t); q.setAttribute('aria-label', n); hold(q, () => this.want = d, () => { if (this.want === d) this.want = 0; }); L.append(q); }
+    const P = el('div', 'pedais'); for (const [t, k, c] of [['Freio / ré', 'brake', 'freio'], ['Acelera', 'throttle', 'gas']]) { const q = el('button', c, t); hold(q, () => this.in[k] = 1, () => this.in[k] = 0); P.append(q); }
+    const tap = (t, f, c = '', keep) => { const q = el('button', c, t); press(q, () => { f(); if (!keep) this.tray.hidden = true; }); return q; }, K = (t, c, cl, keep) => tap(t, () => g.key(c), cl, keep);
+    this.tray = el('div', 'gaveta'); this.tray.hidden = true; this.chatB = tap('Chat', () => g.chat());
+    this.tray.append(K('Faróis', 'KeyL', '', 1), K('Limpador', 'KeyP', '', 1), K('Seta esq.', 'KeyV', '', 1), K('Seta dir.', 'KeyB', '', 1), K('Alerta', 'KeyF', '', 1), K('Freio motor', 'KeyR', '', 1), K('Piloto aut.', 'KeyK'), K('Socorro', 'KeyG'), K('Dormir', 'KeyJ'), K('Rádio', 'KeyT', '', 1), K('Foto', 'KeyO'), K('Marcha +', 'KeyQ', 'manual', 1), K('Marcha -', 'KeyZ', 'manual', 1), this.chatB);
+    const top = el('div', 'topo'), horn = el('button', '', 'Buzina'); hold(horn, () => g.key('KeyH'), () => g.up('KeyH')); top.append(K('Pausa', 'Escape'), K('Câmera', 'KeyC'), K('Mapa', 'KeyM'), horn, tap('Mais', () => this.tray.hidden = !this.tray.hidden, '', 1));
+    this.park = K('Freio de mão', 'Space', 'mao'); this.acts = el('div', 'acoes-t'); this.fps = el('span', 'fps'); b.append(w, L, P, top, this.tray, this.park, this.acts, this.fps);
+    // modo foto
+    const F = this.foto = el('div', 'rb fotot'); F.hidden = true; for (const [t, c] of [['Frente', 'KeyW'], ['Trás', 'KeyS'], ['Subir', 'KeyE'], ['Descer', 'KeyQ']]) { const q = el('button', '', t); hold(q, () => g.extras().keys.add(c), () => g.extras().keys.delete(c)); F.append(q); } F.append(tap('Sair', () => g.extras().close()));
+    const v = this.virar = el('div', 'rb virar'); const c = el('div'); c.append(el('b', '', 'Vire o celular'), el('p', '', 'O jogo fica melhor deitado. Se a tela não girar, desligue o bloqueio de rotação na Central de Controle.')); const q = el('button', '', 'Jogar em pé mesmo'); q.onclick = () => { this.pe = true; this.turn(); }; c.append(q); v.append(c); document.body.append(b, F, v);
+    const f = () => this.turn(); addEventListener('resize', f); f(); for (const k of ['touchend', 'click']) addEventListener(k, () => g.audio(), { passive: true }); for (const k of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(k, e => e.preventDefault()); addEventListener('blur', () => this.release()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.release(); });
+    if (g.settings.direcao === 'inclinar') addEventListener('click', () => this.tilt(true), { once: true });
+  }
+  turn() { this.virar.hidden = this.pe || innerHeight <= innerWidth; }
+  release() { for (const f of this.offs) f(); this.in.throttle = this.in.brake = this.want = 0; this.turning = false; }
+  // inclinação: o iPhone só libera depois de um toque e de uma permissão
+  async tilt(quiet) {
+    if (this.tilting) return true; const D = window.DeviceOrientationEvent; if (!D) return false; try { if (D.requestPermission && await D.requestPermission() !== 'granted') return false; } catch { if (!quiet) return false; }
+    return new Promise(ok => { const t = setTimeout(() => { removeEventListener('deviceorientation', f); ok(false); }, 1500), f = e => { if (e.beta === null) return; if (!this.tilting) { this.tilting = true; clearTimeout(t); ok(true); } const a = (screen.orientation?.angle ?? window.orientation ?? 0), g = a === 90 ? e.beta : a === 270 || a === -90 ? -e.beta : e.gamma; this.tl = Math.abs(g) < 2 ? 0 : clamp((g - Math.sign(g) * 2) / 24, -1, 1); }; addEventListener('deviceorientation', f); });
+  }
+  // frase do jogo vira botões: "E: abastecer | G: oficina"
+  prompt(t) { if (t === this.pt) return; this.pt = t; this.acts.replaceChildren(); for (const p of (t || '').split('|').map(x => x.trim()).filter(Boolean)) { const m = /^([A-Z]): (.+)$/.exec(p); if (m) { const s = m[2][0].toUpperCase() + m[2].slice(1), q = el('button', '', s); press(q, () => this.g.key('Key' + m[1])); this.acts.append(q); } else this.acts.append(el('span', '', p)); } }
+  tick(dt, show) {
+    const s = this.g.settings, r = this.g.rig(), foto = this.g.extras()?.mode === 'foto'; if (this.box.hidden === !!show) { this.box.hidden = !show; if (!show) { this.release(); this.tray.hidden = true; } } this.foto.hidden = !foto; if (!show) return;
+    const t = s.direcao === 'inclinar' && this.tilting, bt = s.direcao === 'botoes'; this.wheel.hidden = bt || t; this.setas.hidden = !bt; const w = t ? this.tl || 0 : this.want, k = bt ? 3.2 : this.turning || t ? 14 : 5; this.in.steer += (w - this.in.steer) * Math.min(1, dt * k); if (Math.abs(this.in.steer) < .004) this.in.steer = 0;
+    const a = Math.round(this.in.steer * 110); if (a !== this.wa) { this.wa = a; this.wheel.firstChild.style.transform = `rotate(${a}deg)`; } if (r && this.pk !== r.park) { this.pk = r.park; this.park.classList.toggle('ligado', r.park); this.park.textContent = r.park ? 'Soltar freio' : 'Freio de mão'; } const o = this.g.online(); if (this.chatB.hidden === o) this.chatB.hidden = !o; this.tray.classList.toggle('auto', s.autoGear);
+  }
+}
+// Resolução dinâmica: mede o tempo de quadro e troca nitidez por fluidez.
+export class AutoRes {
+  constructor(set, start = 1.5) { this.set = set; this.k = start; this.n = 0; this.t = 0; this.cool = 0; this.up = 0; this.fps = 0; }
+  frame(ms) { if (ms > 400) return; this.n++; this.t += ms; if (this.t < 1500) return; const fps = this.fps = this.n * 1000 / this.t; this.n = this.t = 0; if (this.cool-- > 0) return; let k = this.k; if (fps < 27) k = Math.max(.75, k * .84); else if (fps < 40) k = Math.max(1, k * .92); else if (fps > 56 && this.up < 3) { k = Math.min(2, k * 1.1); this.up++; } if (Math.abs(k - this.k) > .02) { if (k < this.k && this.up) this.up = 3; this.k = k; this.cool = 1; this.set(k); } }
+}
