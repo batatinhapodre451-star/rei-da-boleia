@@ -152,10 +152,10 @@ function drive(dt) {
 }
 let blinkArm = false, wearT = 0, swayT = 0, carFine = 0; const SW = -1; // sentido do giro do volante visto pelo motorista
 function rules(dt) {
-  fineCd -= dt; const n = rig.near, v = Math.abs(rig.v), kmh = v * 3.6; if (n && n.dist < n.e.half) { const lim = limit(n); if (lim && kmh > lim + 14) { speedT += dt; if (speedT > 9) { speedT = -40; fine(130, `${Math.round(kmh)} km/h onde o limite é ${lim}`); } } else speedT = Math.min(speedT, 0) + (speedT < 0 ? dt : 0);
+  fineCd -= dt; const n = rig.near, v = Math.abs(rig.v), kmh = v * 3.6; if (n && n.dist < n.e.half) { const lim = limit(n); if (lim && kmh > lim + 14) { speedT += dt; if (speedT > 9) { speedT = -40; fine(lim < 70 ? 195 : 130, `${Math.round(kmh)} km/h onde o limite é ${lim}`); } } else speedT = Math.min(speedT, 0) + (speedT < 0 ? dt : 0);
     if (!n.e.loop) { const c = net.cityAt(rig.x, rig.z, 300); if (c) { const q = Math.hypot(rig.x + Math.cos(rig.h) * 4.5 - c.x, rig.z + Math.sin(rig.h) * 4.5 - c.z) - c.ringR; if (lastRing !== null && Math.abs(lastRing) >= 9 && Math.abs(q) < 9 && v > 3 && net.signal('radial', T) === 'r') fine(293, 'avançou o sinal vermelho'); lastRing = q; } else lastRing = null; const dir = Math.cos(rig.h) * n.e.tx[n.i] + Math.sin(rig.h) * n.e.tz[n.i]; if (n.e.type === 'dual' && Math.abs(n.off) > 1.5 && Math.sign(n.off) !== Math.sign(dir) && v > 5 && !net.cityAt(rig.x, rig.z)) { wrongT += dt; if (wrongT > 4) { wrongT = -20; fine(880, 'contramão'); } } else wrongT = Math.min(0, wrongT); } }
 }
-let wrongT = 0; const limit = n => n.e.loop || n.s < 420 || n.s > n.e.len - 420 ? null : // sem limite dentro da cidade
+let wrongT = 0; const limit = n => n.e.loop ? 50 : n.s < 420 || n.s > n.e.len - 420 ? 60 : // só placa e multa: nada segura o caminhão
   n.e.limit === 100 ? 90 : 80;
 function facilities() {
   promptAct = null; let text = null; const v = Math.abs(rig.v), pad = net.padAt(rig.x, rig.z) || (rig.trailer ? net.padAt(rig.hitchPos.x, rig.hitchPos.z) : null), t = career.truck;
