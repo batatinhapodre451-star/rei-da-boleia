@@ -1,5 +1,7 @@
 # Rei da Boleia
 
+**[Jogar agora](https://batatinhapodre451-star.github.io/rei-da-boleia/)**, no computador ou no celular deitado. Nesse link a carreira fica salva no próprio navegador e o jogo é solo.
+
 Simulador de caminhão em 3D que roda no navegador, ambientado no Brasil, na Argentina e no Chile. Inspirado no Euro Truck Simulator 2.
 
 - Carreira: empresa, fretes compatíveis com o caminhão, garagem, concessionária, empréstimo e reputação
